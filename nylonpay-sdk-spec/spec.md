@@ -1,6 +1,6 @@
 # Nylon Pay SDK Spec
 
-**Version:** 2.7.0. See the [Changelog](./changelog.md) for version history.
+**Version:** 2.9.1. See the [Changelog](./changelog.md) for version history.
 
 > Canonical, language-agnostic specification for the Nylon Pay SDK. Implement it
 > in any language; the [TypeScript SDK](https://github.com/nile-squad/nylonpay-ts)
@@ -66,13 +66,12 @@ Transport, Invariants, and Prohibitions.
 | Language | Status | Package / Repository |
 |----------|--------|----------------------|
 | TypeScript | **Available:** reference implementation | [`@nile-squad/nylonpay-ts`](https://github.com/nile-squad/nylonpay-ts) |
-| C# | In progress | n/a |
 | Python | **Available** | [`nylonpay-py`](https://github.com/nile-squad/nylonpay-py) |
-| Go | Planned | n/a |
+| PHP | **Available** | [`nile-squad/nylonpay-php`](https://github.com/nile-squad/nylonpay-php) |
+| Go | **Available** | [`github.com/nile-squad/nylonpay-go`](https://github.com/nile-squad/nylonpay-go) |
+| Kotlin / Java | **Available** | [`nile-squad/nylonpay-kt`](https://github.com/nile-squad/nylonpay-kt) |
+| C# | In progress | n/a |
 | Rust | Planned | n/a |
-| PHP | **Available** (alpha) | [`nile-squad/nylonpay-php`](https://github.com/nile-squad/nylonpay-php) |
-| Java | Planned | n/a |
-| Kotlin | Planned | n/a |
 | Elixir | Planned | n/a |
 
 Want to implement one? Follow the reading path above, keep the API surface and

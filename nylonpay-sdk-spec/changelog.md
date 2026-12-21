@@ -11,7 +11,44 @@ here, not in the spec body.
 
 ## Current version
 
-**2.7.0**
+**2.9.1**
+
+
+## 2.9.1
+
+- `FailureCode` and sandbox `testOutcome` add `"pin_invalid"` (payer entered
+  three wrong sandbox PINs) and `"prompt_expired"` (payer did not complete the
+  sandbox PIN prompt before it expired).
+- An HTTP `200` response whose body is not valid JSON MUST return a single
+  non-retryable `INTERNAL` error without treating Nylon Pay as unreachable or
+  retrying the request.
+- `_responseSignature` verification enforces exactly 64 lowercase hex
+  characters (`/^[0-9a-f]{64}$/`), rejecting uppercase or trailing junk.
+- SDK releases with this change: TS 2.3.0 (2.3.1 for `node >=22`), Python 0.8.0,
+  PHP 0.4.0.
+
+
+## 2.9.0
+
+- `Currency` includes `"XAF"` for the Republic of Congo (MTN and Airtel).
+  Amounts are whole francs.
+- Phone normalization maps `XAF` to dial code `242` (preserving the leading `0`
+  on 9-digit local Congo numbers: `06 123 4567` becomes `242061234567`) and
+  `ZMW` to `260`.
+- Client-side amount floors (500 for collections/invoices, 5000 for payouts)
+  apply only to `UGX`. Non-UGX markets (`KES`, `TZS`, `RWF`, `CDF`, `XAF`) have
+  no Nylon client-side floor (positive integer >= 1).
+
+
+## 2.8.0
+
+- `collectPayment` and `collectPaymentAndResolve` accept optional
+  `sms: { message }` (`CollectSms`) to send custom merchant SMS text to the
+  payer when the collection succeeds. The message MUST be 1 to 160 UTF-16 code
+  units after trimming, else a synchronous `validation` error. Each SMS costs
+  50 UGX from the merchant's main UGX wallet; if funds are short or SMS is
+  unavailable, the SMS is skipped without affecting the payment. Sandbox
+  collections never send or charge.
 
 
 ## 2.7.0
