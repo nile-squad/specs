@@ -71,7 +71,7 @@ accept exactly the same payload as their base actions.
 
 | Field | Type | Required | Validation |
 |-------|------|----------|------------|
-| `amount` | number | yes | minimum 500 UGX |
+| `amount` | number | yes | positive integer; minimum 500 for UGX (other live currencies have no Nylon client-side floor) |
 | `currency` | string | no | defaults to `"UGX"` |
 | `customer.name` | string | yes | |
 | `customer.phoneNumber` | string | yes | validated and normalized to digits with the market's calling code |
@@ -82,14 +82,15 @@ accept exactly the same payload as their base actions.
 | `bank.bankName` | string | with `method: "bank"` | |
 | `reference` | string | no | a valid UUID (see [Reference constraints](./operations.md#reference-constraints)) |
 | `metadata` | object | no | string keys to string values; defaults to `{}` |
-| `testOutcome` | string | no | `"success"`, `"fail"`, or a FailureCode; sandbox keys only, live keys return a `validation` error; omitted means random |
+| `sms.message` | string | no | 1 to 160 UTF-16 code units after trimming; sent on live success only |
+| `testOutcome` | string | no | `"success"`, `"fail"`, or a FailureCode (including `"pin_invalid"` and `"prompt_expired"`); sandbox keys only, live keys return a `validation` error; omitted means random |
 | `prompt` | string | no | `"pin"`; sandbox keys only, live keys return a `validation` error; omitted means no PIN prompt |
 
 **`sdk-make-payout`** (and `-and-resolve`):
 
 | Field | Type | Required | Validation |
 |-------|------|----------|------------|
-| `amount` | number | yes | minimum 5000 UGX |
+| `amount` | number | yes | positive integer; minimum 5000 for UGX (other live currencies have no Nylon client-side floor) |
 | `currency` | string | no | defaults to `"UGX"` |
 | `customer.name` | string | yes | |
 | `customer.phoneNumber` | string | yes | validated and normalized to digits with the market's calling code |
@@ -229,7 +230,7 @@ Every server response has this shape:
 
 The SDK normalizes this to a result type: on success, returns the `data` payload. On failure, returns an error derived from `message`.
 
-**HTTP is binary.** The backend returns HTTP `200` for success (`status: true`) and HTTP `400` for every failure (`status: false`), regardless of cause. The SDK MUST NOT branch on HTTP status codes to classify errors. Provider/transport-level failures the backend never produced (network errors, request timeouts, gateway 5xx) are surfaced by the SDK's transport as `NETWORK`, `SERVICES_DOWN`, `TIMEOUT`, or `INTERNAL`.
+**HTTP is binary.** The backend returns HTTP `200` for success (`status: true`) and HTTP `400` for every failure (`status: false`), regardless of cause. The SDK MUST NOT branch on HTTP status codes to classify errors. An HTTP `200` response whose body is not valid JSON MUST return a single non-retryable `INTERNAL` error without retrying or marking Nylon Pay unreachable. Provider/transport-level failures the backend never produced (network errors, request timeouts, gateway 5xx) are surfaced by the SDK's transport as `NETWORK`, `SERVICES_DOWN`, `TIMEOUT`, or `INTERNAL`.
 
 **Error reasons.** Every server failure carries a machine-readable reason so merchants branch on a stable value instead of parsing prose. Because the framework discards the response `data` on failures and only the `message` survives, the lowercase category travels as a suffix on the message:
 

@@ -47,7 +47,9 @@ type FailureCode =
   | "invalid_number"
   | "internal_error"
   | "limit_exceeded"
-  | "cancelled";
+  | "cancelled"
+  | "pin_invalid"
+  | "prompt_expired";
 
 type PaymentEvent =
   | "processing"
@@ -66,7 +68,16 @@ type WebhookEventType =
   | "transaction.processing"
   | "transaction.cancelled";
 
-type Currency = "USD" | "EUR" | "GBP" | "KES" | "UGX" | "TZS" | "RWF" | "CDF";
+type Currency =
+  | "USD"
+  | "EUR"
+  | "GBP"
+  | "KES"
+  | "UGX"
+  | "TZS"
+  | "RWF"
+  | "CDF"
+  | "XAF";
 ```
 
 `UnreachableReason` is the `message` when `reason` is `NETWORK` or
@@ -167,7 +178,8 @@ type Customer = {
 
 Every `phoneNumber` field accepted by the SDK is normalized to digits with the
 market's calling code (no `+`) before it reaches the backend. Uganda is `256…`,
-Kenya `254…`, Tanzania `255…`, Rwanda `250…`, DR Congo `243…`. The
+Kenya `254…`, Tanzania `255…`, Rwanda `250…`, DR Congo `243…`, Republic of
+Congo `242…`, Zambia `260…`. The
 normalization runs at three layers for defense-in-depth:
 
 1. **SDK (client-side):** `normalizePhone(phone, currency)` runs synchronously
@@ -185,13 +197,13 @@ Normalization rules:
 | Strip all whitespace | `+254 710 000 000` → `+254710000000` |
 | Strip leading `+` | `+254710000000` → `254710000000` |
 | If starts with `0` and length is 10, prepend the **currency's** dial code | UGX `0768499027` → `256768499027`; KES `0710000000` → `254710000000` |
-| If it is 9 digits (a local number typed without its `0`), prepend the **currency's** dial code | TZS `712345678` → `255712345678` |
+| If it is 9 digits (a local number typed without its `0`, or a Republic of Congo local whose `0` stays), prepend the **currency's** dial code | TZS `712345678` → `255712345678`; XAF `06 123 4567` → `242061234567` |
 | International numbers already carrying a calling code pass through | `254710000000` → `254710000000` |
 
-Dial codes: UGX `256`, KES `254`, TZS `255`, RWF `250`, CDF `243`. Unknown
-currency uses `256`. `verifyPhone` has no currency: a local `0…` or 9-digit
-number is treated as Uganda; other markets must be passed in international
-form (`+254…`, `254…`).
+Dial codes: UGX `256`, KES `254`, TZS `255`, RWF `250`, CDF `243`, XAF `242`,
+ZMW `260`. Unknown currency uses `256`. `verifyPhone` has no currency: a local
+`0…` or 9-digit number is treated as Uganda; other markets must be passed in
+international form (`+254…`, `254…`).
 
 The normalized result is what gets stored in the `Transaction.phone` field and sent
 to payment providers.
@@ -230,6 +242,11 @@ type BankDetails = {
   bankName: string;
 };
 
+type CollectSms = {
+  /** Custom text sent to the payer on success, 1 to 160 UTF-16 code units after trimming. */
+  message: string;
+};
+
 type CollectPaymentInput = {
   amount: number;
   currency: Currency;
@@ -240,6 +257,7 @@ type CollectPaymentInput = {
   bank?: BankDetails;
   tags?: string[];
   metadata?: Record<string, string>;
+  sms?: CollectSms;
   testOutcome?: "success" | "fail" | FailureCode;
   prompt?: "pin";
 };

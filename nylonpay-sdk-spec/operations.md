@@ -40,6 +40,13 @@ Input shape:
 - `bank?`: required when `method` is `"bank"`: `{ accountNumber, bankName }`
 - `tags?`: up to 10 labels attached to the transaction for filtering and reporting. See [Smart Tags](#smart-tags).
 - `metadata?`: arbitrary key-value pairs attached to the transaction
+- `sms?`: optional `{ message }` (`CollectSms`) sent to the payer when the
+  collection succeeds. `message` is trimmed and MUST be 1 to 160 UTF-16 code
+  units (matching JavaScript `String.length`), else the SDK raises a
+  synchronous `validation` error. Each SMS costs 50 UGX from the merchant's
+  main UGX wallet; if funds are short or SMS is unavailable, the SMS is skipped
+  without affecting the payment. With SMS Notifications enabled, it replaces
+  the standard success SMS. Sandbox collections never send or charge.
 - `testOutcome?`: sandbox-only forced outcome. `"success"` always succeeds.
   `"fail"` always fails. A Nylon failure-code literal forces that labelled fail.
   Omitted, the sandbox picks a result at random. The SDK MUST validate the value
